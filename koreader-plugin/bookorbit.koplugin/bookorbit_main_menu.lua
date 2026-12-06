@@ -279,10 +279,16 @@ function MainMenu:menuBarIconPath()
     return path
 end
 
--- KOReader's tab bar looks icons up by name under its icon folders. Enough
--- ".." segments climb from any of them to the root, so the shipped SVG is
--- found by its absolute path without copying it anywhere.
+-- KOReader's tab bar looks icons up by name under its icon folders. An icon
+-- pack or user can theme the tab by dropping a bookorbit.svg into the icons
+-- folder; it survives plugin updates. Without one, enough ".." segments climb
+-- from any of those folders to the root, so the shipped SVG is found by its
+-- absolute path without copying it anywhere.
 function MainMenu:menuBarIconName()
+    local user_icon = require("datastorage"):getDataDir() .. "/icons/bookorbit.svg"
+    if require("libs/libkoreader-lfs").attributes(user_icon, "mode") == "file" then
+        return "bookorbit"
+    end
     local path = self:menuBarIconPath()
     if not path then return "appbar.menu" end
     return string.rep("../", 32) .. path:gsub("^/+", ""):gsub("%.svg$", "")

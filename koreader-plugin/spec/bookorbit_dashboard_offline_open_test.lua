@@ -25,6 +25,8 @@ package.loaded["util"] = {
         return tostring(value or ""):match("^%s*(.-)%s*$")
     end,
 }
+package.loaded["datastorage"] = { getDataDir = function() return "/opt/koreader" end }
+package.loaded["libs/libkoreader-lfs"] = { currentdir = function() return "/opt/koreader" end, attributes = function() end }
 package.loaded["bookorbit_api"] = {}
 package.loaded["bookorbit_highlight_diagnostics"] = {}
 package.loaded["bookorbit_sweep"] = {}

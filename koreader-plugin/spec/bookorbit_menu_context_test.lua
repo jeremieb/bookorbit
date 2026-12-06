@@ -32,7 +32,14 @@ package.loaded["ui/uimanager"] = {
     show = function() end,
 }
 package.loaded["ffi/sha2"] = { md5 = function(value) return value end }
-package.loaded["libs/libkoreader-lfs"] = { currentdir = function() return "/opt/koreader" end }
+local user_icon_present = false
+package.loaded["datastorage"] = { getDataDir = function() return "/opt/koreader" end }
+package.loaded["libs/libkoreader-lfs"] = {
+    currentdir = function() return "/opt/koreader" end,
+    attributes = function(path, what)
+        if user_icon_present and path == "/opt/koreader/icons/bookorbit.svg" and what == "mode" then return "file" end
+    end,
+}
 package.loaded["bookorbit_api"] = {}
 package.loaded["bookorbit_highlight_diagnostics"] = {}
 package.loaded["bookorbit_sweep"] = {
@@ -114,6 +121,12 @@ assertEqual(tab.icon:sub(-4) ~= ".svg", true, "the extension is left to the tab 
 local user_plugin = newPlugin({ path = "/mnt/onboard/.adds/koreader/plugins/bookorbit.koplugin" })
 assertEqual(user_plugin:menuBarIconName():find("../mnt/onboard/.adds/koreader/plugins/bookorbit.koplugin/assets/bookorbit.tab", 1, true) ~= nil, true,
     "an absolute plugin path is used as it is")
+
+-- An icon pack's bookorbit.svg in the icons folder wins over the shipped SVG.
+user_icon_present = true
+assertEqual(newPlugin():menuBarIconName(), "bookorbit", "a bookorbit.svg in the icons folder is used by name")
+user_icon_present = false
+assertEqual(newPlugin():menuBarIconName():sub(1, 9), "../../../", "without one the shipped SVG is used")
 
 -- Turned off, the tab is not registered at all (an unordered item would show
 -- up as a NEW: row in the first menu).
